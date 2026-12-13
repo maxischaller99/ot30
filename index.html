@@ -82,25 +82,30 @@ function render(){
   list.append(tr)}
 }
 function timeBytes(){const d=new Date(),y=d.getUTCFullYear();const dow=d.getUTCDay()===0?7:d.getUTCDay();return new Uint8Array([y&255,y>>8,d.getUTCMonth()+1,d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds(),dow,Math.floor(d.getUTCMilliseconds()*256/1000),2])}
-async function w(c,bytes,name){try{await (c.writeValueWithResponse?c.writeValueWithResponse(bytes):c.writeValue(bytes));log(name+' → '+hex(new DataView(bytes.buffer)))}catch(e){log(name+' schreiben fehlgeschlagen: '+e.message,'bad')}}
+async function w(c,bytes,name){try{await (c.writeValueWithResponse?c.writeValueWithResponse(bytes):c.writeValue(bytes));log(name+' → '+hex(new DataView(bytes.buffer)))}catch(e){log(name+' schreiben fehlgeschlagen: '+err(e),'bad')}}
 async function sub(svc,uuid,name,fn){const c=await svc.getCharacteristic(uuid);c.addEventListener('characteristicvaluechanged',ev=>{const v=ev.target.value;log(name+' ← '+hex(v),'ok');fn&&fn(v)});await c.startNotifications();log('abonniert: '+name);return c}
+let step='';
+const err=e=>{if(!e)return 'unbekannt';const p=[e.name,e.message].filter(Boolean).join(': ');return p||String(e)||JSON.stringify(e)};
 async function connect(){
  if(!navigator.bluetooth){status('Dieser Browser kann kein Bluetooth. Bitte in Chrome (Mac) oder Bluefy (iPhone) öffnen.','bad');return}
  try{
-  status('Gerät auswählen …');
+  step='Geräteauswahl';status('Gerät auswählen …');
   dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'OT'}],optionalServices:[0x180f,0x1805,0xfff0]});
   dev.addEventListener('gattserverdisconnected',()=>{log('Verbindung getrennt');$('stop').disabled=true;if(!meas.size)status('Getrennt, keine Messungen erhalten.','bad')});
+  log('ausgewählt: '+dev.name);step='Verbinden';
   const g=await dev.gatt.connect();log('verbunden mit '+dev.name,'ok');$('stop').disabled=false;status('Verbunden, hole Messungen …');
+  step='Dienste suchen';
   const bat=await g.getPrimaryService(0x180f),cts=await g.getPrimaryService(0x1805),f=await g.getPrimaryService(0xfff0);
   // Reihenfolge wie Ovy: Uhrzeit-, FFF4-, Batterie-Abos, dann FFF2 und FFF1, zuletzt Uhrzeit schreiben
+  step='Uhrzeit abonnieren';
   timeChar=await sub(cts,0x2a2b,'Uhrzeit',async()=>{if(timeEchoes++<2)await w(timeChar,timeBytes(),'Uhrzeit')});
-  await sub(f,0xfff4,'FFF4');
-  const b=await sub(bat,0x2a19,'Batterie');try{log('Batterie: '+(await b.readValue()).getUint8(0)+' %')}catch(e){}
-  ctrl=await f.getCharacteristic(0xfff3);
-  await sub(f,0xfff2,'Anzahl (FFF2)',async v=>{const n=v.getUint8(0);log(n+' Messung(en) übertragen');await w(ctrl,new Uint8Array([1]),'Quittung FFF3');status(meas.size+' Messung(en) empfangen.','ok')});
-  await sub(f,0xfff1,'Messung (FFF1)',v=>{try{const r=parseRecord(v);meas.set(hex(v),r);log('   = '+r.t.toFixed(2)+' '+r.unit+(r.date?' am '+r.date.toLocaleString('de-DE'):''),'ok');render()}catch(e){log('Messung nicht lesbar: '+e.message,'bad')}});
-  timeEchoes=0;await w(timeChar,timeBytes(),'Uhrzeit (UTC)');
- }catch(e){status('Abgebrochen: '+e.message,'bad');log('Fehler: '+e.message,'bad')}
+  step='FFF4 abonnieren';await sub(f,0xfff4,'FFF4');
+  step='Batterie';const b=await sub(bat,0x2a19,'Batterie');try{log('Batterie: '+(await b.readValue()).getUint8(0)+' %')}catch(e){log('Batterie lesen: '+err(e))}
+  step='FFF3 suchen';ctrl=await f.getCharacteristic(0xfff3);
+  step='FFF2 abonnieren';await sub(f,0xfff2,'Anzahl (FFF2)',async v=>{const n=v.getUint8(0);log(n+' Messung(en) übertragen');await w(ctrl,new Uint8Array([1]),'Quittung FFF3');status(meas.size+' Messung(en) empfangen.','ok')});
+  step='FFF1 abonnieren';await sub(f,0xfff1,'Messung (FFF1)',v=>{try{const r=parseRecord(v);meas.set(hex(v),r);log('   = '+r.t.toFixed(2)+' '+r.unit+(r.date?' am '+r.date.toLocaleString('de-DE'):''),'ok');render()}catch(e){log('Messung nicht lesbar: '+e.message,'bad')}});
+  step='Uhrzeit schreiben';timeEchoes=0;await w(timeChar,timeBytes(),'Uhrzeit (UTC)');
+ }catch(e){status('Abgebrochen bei „'+step+'“: '+err(e),'bad');log('Fehler bei '+step+': '+err(e),'bad')}
 }
 $('go').addEventListener('click',connect);
 $('stop').addEventListener('click',()=>{if(dev&&dev.gatt.connected)dev.gatt.disconnect()});
