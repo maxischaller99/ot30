@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OT30 auslesen</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0a0d18,#e8ecff);--pale:light-dark(#eef2ff,#141a30);--cob:#1240e0;--ok:light-dark(#0a7a3d,#5fd38d);--bad:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;margin:0}
+main{max-width:1000px;margin:auto;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--cob);color:#fff;padding:28px 16px}
+header div{max-width:1000px;margin:auto}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:8px 0 0;max-width:62ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 20px;border-radius:8px;border:2px solid var(--cob);background:var(--cob);color:#fff;cursor:pointer}
+button.alt{background:transparent;color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid #ff2e7e;outline-offset:2px}
+#status{font-weight:600}
+.box{background:var(--pale);border-radius:10px;padding:14px;margin-bottom:12px}
+.box h2{font-size:20px;margin-bottom:8px}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+td.t{font:600 22px "Space Grotesk",sans-serif}
+#log{background:var(--pale);border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto;margin:0}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+ol{padding-left:1.2em}
+</style>
+<header><div>
+<h1>OT30 auslesen</h1>
+<p>Holt die Messungen aus dem Beurer OT 30 – mit demselben Ablauf wie die Ovy-App.</p>
+</div></header>
+<main>
+<ol>
+<li>Am iPhone diese Seite im Browser <strong>Bluefy</strong> öffnen (Safari kann kein Bluetooth). Ovy, MedM und nRF Connect vorher schließen.</li>
+<li>Thermometer einschalten (blauer Ring), dann „Verbinden“ klicken und „OT30“ wählen. Fragt das iPhone nach einem Kopplungscode: der steht auf dem Display des Thermometers.</li>
+</ol>
+<div class="row">
+<button id="go">Verbinden</button>
+<button id="copy" class="alt">Protokoll kopieren</button>
+<button id="stop" class="alt" disabled>Trennen</button>
+</div>
+<p id="status">Bereit.</p>
+<section class="box"><h2>Messungen</h2>
+<table><thead><tr><th>Temperatur</th><th>Gemessen am</th><th>Ort</th></tr></thead><tbody id="list"><tr><td colspan="3">Noch keine.</td></tr></tbody></table>
+</section>
+<h2 style="margin:24px 0 8px;font-size:22px">Protokoll</h2>
+<pre id="log"></pre>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const logEl=$('log'),statusEl=$('status'),list=$('list');
+let dev=null,timeChar=null,ctrl=null,timeEchoes=0;const lines=[];const meas=new Map();
+const SITES={1:'Achsel',2:'Körper',3:'Ohr',4:'Finger',5:'Darm',6:'Mund',7:'Zehe',8:'Trommelfell'};
+const ts=()=>{const d=new Date();return d.toTimeString().slice(0,8)+'.'+String(d.getMilliseconds()).padStart(3,'0')};
+const hex=dv=>Array.from(new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)).map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(' ');
+function log(msg,cls){lines.push(ts()+'  '+msg);const s=document.createElement('span');if(cls)s.className=cls;s.textContent=ts()+'  '+msg+'\n';logEl.appendChild(s);logEl.scrollTop=logEl.scrollHeight}
+function status(t,cls){statusEl.textContent=t;statusEl.className=cls||''}
+// Datensatz FFF1: Flags, Temperatur (IEEE-11073 FLOAT), Zeitstempel (UTC), Messort
+function parseRecord(dv){
+ const f=dv.getUint8(0);let o=1;
+ const raw=dv.getUint32(o,true);o+=4;let m=raw&0xffffff;if(m&0x800000)m-=0x1000000;let e=raw>>>24;if(e&0x80)e-=0x100;
+ const r={t:m*Math.pow(10,e),unit:(f&1)?'°F':'°C'};
+ if(f&2){r.date=new Date(Date.UTC(dv.getUint16(o,true),dv.getUint8(o+2)-1,dv.getUint8(o+3),dv.getUint8(o+4),dv.getUint8(o+5),dv.getUint8(o+6)));o+=7}
+ if((f&4)&&o<dv.byteLength)r.site=dv.getUint8(o);
+ return r}
+function render(){
+ const rows=[...meas.values()].sort((a,b)=>(b.date||0)-(a.date||0));
+ list.textContent='';
+ for(const r of rows){const tr=document.createElement('tr');
+  for(const [v,c] of [[r.t.toFixed(2)+' '+r.unit,'t'],[r.date?r.date.toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}):'–'],[SITES[r.site]||'–']]){const td=document.createElement('td');td.textContent=v;if(c)td.className=c;tr.append(td)}
+  list.append(tr)}
+}
+function timeBytes(){const d=new Date(),y=d.getUTCFullYear();const dow=d.getUTCDay()===0?7:d.getUTCDay();return new Uint8Array([y&255,y>>8,d.getUTCMonth()+1,d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds(),dow,Math.floor(d.getUTCMilliseconds()*256/1000),2])}
+async function w(c,bytes,name){try{await (c.writeValueWithResponse?c.writeValueWithResponse(bytes):c.writeValue(bytes));log(name+' → '+hex(new DataView(bytes.buffer)))}catch(e){log(name+' schreiben fehlgeschlagen: '+e.message,'bad')}}
+async function sub(svc,uuid,name,fn){const c=await svc.getCharacteristic(uuid);c.addEventListener('characteristicvaluechanged',ev=>{const v=ev.target.value;log(name+' ← '+hex(v),'ok');fn&&fn(v)});await c.startNotifications();log('abonniert: '+name);return c}
+async function connect(){
+ if(!navigator.bluetooth){status('Dieser Browser kann kein Bluetooth. Bitte in Chrome (Mac) oder Bluefy (iPhone) öffnen.','bad');return}
+ try{
+  status('Gerät auswählen …');
+  dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'OT'}],optionalServices:[0x180f,0x1805,0xfff0]});
+  dev.addEventListener('gattserverdisconnected',()=>{log('Verbindung getrennt');$('stop').disabled=true;if(!meas.size)status('Getrennt, keine Messungen erhalten.','bad')});
+  const g=await dev.gatt.connect();log('verbunden mit '+dev.name,'ok');$('stop').disabled=false;status('Verbunden, hole Messungen …');
+  const bat=await g.getPrimaryService(0x180f),cts=await g.getPrimaryService(0x1805),f=await g.getPrimaryService(0xfff0);
+  // Reihenfolge wie Ovy: Uhrzeit-, FFF4-, Batterie-Abos, dann FFF2 und FFF1, zuletzt Uhrzeit schreiben
+  timeChar=await sub(cts,0x2a2b,'Uhrzeit',async()=>{if(timeEchoes++<2)await w(timeChar,timeBytes(),'Uhrzeit')});
+  await sub(f,0xfff4,'FFF4');
+  const b=await sub(bat,0x2a19,'Batterie');try{log('Batterie: '+(await b.readValue()).getUint8(0)+' %')}catch(e){}
+  ctrl=await f.getCharacteristic(0xfff3);
+  await sub(f,0xfff2,'Anzahl (FFF2)',async v=>{const n=v.getUint8(0);log(n+' Messung(en) übertragen');await w(ctrl,new Uint8Array([1]),'Quittung FFF3');status(meas.size+' Messung(en) empfangen.','ok')});
+  await sub(f,0xfff1,'Messung (FFF1)',v=>{try{const r=parseRecord(v);meas.set(hex(v),r);log('   = '+r.t.toFixed(2)+' '+r.unit+(r.date?' am '+r.date.toLocaleString('de-DE'):''),'ok');render()}catch(e){log('Messung nicht lesbar: '+e.message,'bad')}});
+  timeEchoes=0;await w(timeChar,timeBytes(),'Uhrzeit (UTC)');
+ }catch(e){status('Abgebrochen: '+e.message,'bad');log('Fehler: '+e.message,'bad')}
+}
+$('go').addEventListener('click',connect);
+$('stop').addEventListener('click',()=>{if(dev&&dev.gatt.connected)dev.gatt.disconnect()});
+$('copy').addEventListener('click',async()=>{const t=lines.join('\n')||'(leer)';try{await navigator.clipboard.writeText(t);status('Protokoll kopiert.','ok')}catch(e){const r=document.createRange();r.selectNodeContents(logEl);const s=getSelection();s.removeAllRanges();s.addRange(r);status('Text ist markiert – mit Cmd+C kopieren.')}});
+}
+</script>
+</body>
+</html>
