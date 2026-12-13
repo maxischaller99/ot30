@@ -3,113 +3,290 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>OT30 auslesen</title>
+<title>OT30 Zyklus</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0a0d18,#e8ecff);--pale:light-dark(#eef2ff,#141a30);--cob:#1240e0;--ok:light-dark(#0a7a3d,#5fd38d);--bad:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0a0d18,#e8ecff);--pale:light-dark(#eef2ff,#141a30);--line:light-dark(#d5dbf5,#2a3358);--cob:#1240e0;--pink:#ff2e7e;--ok:light-dark(#0a7a3d,#5fd38d);--bad:light-dark(#b3261e,#ff8a80)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;margin:0}
-main{max-width:1000px;margin:auto;padding:16px}
+main{max-width:900px;margin:auto;padding:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{background:var(--cob);color:#fff;padding:28px 16px}
-header div{max-width:1000px;margin:auto}
-header h1{font-size:clamp(32px,5vw,48px)}
-header p{margin:8px 0 0;max-width:62ch}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
-button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 20px;border-radius:8px;border:2px solid var(--cob);background:var(--cob);color:#fff;cursor:pointer}
+header{background:var(--cob);color:#fff;padding:22px 16px}
+header div{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(30px,6vw,44px)}
+header small{opacity:.8}
+section{background:var(--pale);border-radius:12px;padding:16px;margin-bottom:14px}
+section h2{font-size:21px;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--cob);background:var(--cob);color:#fff;cursor:pointer}
 button.alt{background:transparent;color:var(--ink)}
+button.warn{border-color:var(--bad);background:transparent;color:var(--bad)}
+button.small{min-height:36px;padding:0 12px;font-size:14px}
 button:disabled{opacity:.4;cursor:default}
-button:focus-visible{outline:3px solid #ff2e7e;outline-offset:2px}
-#status{font-weight:600}
-.box{background:var(--pale);border-radius:10px;padding:14px;margin-bottom:12px}
-.box h2{font-size:20px;margin-bottom:8px}
-table{width:100%;border-collapse:collapse}
-td,th{text-align:left;padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
-td.t{font:600 22px "Space Grotesk",sans-serif}
-#log{background:var(--pale);border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:50vh;overflow:auto;margin:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+input{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+#status{font-weight:600;margin:10px 0 0}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
-ol{padding-left:1.2em}
+#chart{width:100%;height:280px;display:block}
+.legend{font-size:14px;margin-top:8px}
+#verdict{font-weight:600;margin:8px 0 0}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.t{font:600 19px "Space Grotesk",sans-serif;white-space:nowrap}
+td.x{text-align:right}
+.src{font-size:13px;opacity:.7}
+textarea{width:100%;min-height:90px;font:13px ui-monospace,Menlo,monospace;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
+#log{font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto;margin:8px 0 0}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.note{font-size:14px;opacity:.85}
 </style>
-<header><div>
-<h1>OT30 auslesen</h1>
-<p>Holt die Messungen aus dem Beurer OT 30 – mit demselben Ablauf wie die Ovy-App.</p>
-</div></header>
+<header><div><h1>OT30 Zyklus</h1><small>Version 4</small></div></header>
 <main>
-<ol>
-<li>Am iPhone diese Seite im Browser <strong>Bluefy</strong> öffnen (Safari kann kein Bluetooth). Ovy, MedM und nRF Connect vorher schließen.</li>
-<li>Thermometer einschalten (blauer Ring), dann „Verbinden“ klicken und „OT30“ wählen. Fragt das iPhone nach einem Kopplungscode: der steht auf dem Display des Thermometers.</li>
-</ol>
+
+<section>
+<h2>Thermometer</h2>
+<p class="note">Thermometer einschalten (Ring leuchtet blau), dann verbinden. Ovy und MedM vorher schließen. Am iPhone nur im Browser Bluefy.</p>
 <div class="row">
 <button id="go">Verbinden</button>
-<button id="copy" class="alt">Protokoll kopieren</button>
 <button id="stop" class="alt" disabled>Trennen</button>
 </div>
-<p id="status">Bereit.</p>
-<section class="box"><h2>Messungen</h2>
-<table><thead><tr><th>Temperatur</th><th>Gemessen am</th><th>Ort</th></tr></thead><tbody id="list"><tr><td colspan="3">Noch keine.</td></tr></tbody></table>
+<p id="status">Nicht verbunden.</p>
 </section>
-<h2 style="margin:24px 0 8px;font-size:22px">Protokoll</h2>
+
+<section>
+<h2>Kurve</h2>
+<div class="row" style="justify-content:space-between">
+<button id="prev" class="alt small">← Zyklus davor</button>
+<strong id="cycleLabel"></strong>
+<button id="next" class="alt small">Nächster →</button>
+</div>
+<svg id="chart" role="img" aria-label="Temperaturkurve des Zyklus"></svg>
+<p id="verdict"></p>
+<p class="legend note">Punkte: eine Messung pro Tag (die früheste). Gestrichelte Linie: höchster der sechs Werte vor dem Anstieg. Rote Tage: Periode. Die Auswertung ist eine Hilfsanzeige, keine medizinische Beurteilung.</p>
+</section>
+
+<section>
+<h2>Eintragen</h2>
+<form id="manual" class="row">
+<label>Datum<input type="date" id="mDate" required></label>
+<label>Uhrzeit<input type="time" id="mTime" required></label>
+<label>Temperatur °C<input type="number" id="mTemp" step="0.01" min="32" max="43" inputmode="decimal" required placeholder="36,50"></label>
+<button type="submit">Messung speichern</button>
+</form>
+<div class="row" style="margin-top:12px">
+<label>Periode beginnt am<input type="date" id="pDate"></label>
+<button id="pAdd" class="alt">Zyklusbeginn setzen</button>
+</div>
+<p class="note" id="periods"></p>
+</section>
+
+<section>
+<h2>Messungen</h2>
+<table><thead><tr><th>Temperatur</th><th>Gemessen am</th><th></th></tr></thead><tbody id="list"></tbody></table>
+</section>
+
+<section>
+<h2>Daten</h2>
+<p class="note">Die Messungen liegen nur in diesem Browser auf diesem Gerät. Ab und zu eine Sicherung kopieren und z. B. in eine Notiz legen.</p>
+<div class="row">
+<button id="bkCopy" class="alt">Sicherung kopieren</button>
+<button id="bkShow" class="alt">Sicherung einfügen</button>
+<button id="wipe" class="warn">Alle Daten löschen</button>
+</div>
+<div id="bkBox" hidden style="margin-top:10px">
+<textarea id="bkText" placeholder="Sicherung hier einfügen"></textarea>
+<div class="row" style="margin-top:8px"><button id="bkLoad">Einlesen</button></div>
+</div>
+<p id="dataMsg" class="note"></p>
+</section>
+
+<section>
+<details><summary>Protokoll</summary>
+<div class="row" style="margin-top:8px"><button id="copy" class="alt small">Protokoll kopieren</button></div>
 <pre id="log"></pre>
+</details>
+</section>
+
 </main>
 <script>
 {
 const $=id=>document.getElementById(id);
-const logEl=$('log'),statusEl=$('status'),list=$('list');
-let dev=null,timeChar=null,ctrl=null,timeEchoes=0;const lines=[];const meas=new Map();
-const SITES={1:'Achsel',2:'Körper',3:'Ohr',4:'Finger',5:'Darm',6:'Mund',7:'Zehe',8:'Trommelfell'};
-const ts=()=>{const d=new Date();return d.toTimeString().slice(0,8)+'.'+String(d.getMilliseconds()).padStart(3,'0')};
+const U=s=>'0000'+s+'-0000-1000-8000-00805f9b34fb';
+const KEY='ot30.v1';
+let db={meas:[],periods:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.meas))db={meas:s.meas,periods:s.periods||[]}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){$('dataMsg').textContent='Speichern nicht möglich: '+e.message}};
+
+// ---------- Hilfen ----------
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseDay=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const diffDays=(a,b)=>Math.round((parseDay(dayKey(a))-parseDay(dayKey(b)))/864e5);
+const fmtT=t=>t.toFixed(2).replace('.',',')+' °C';
+const fmtD=ms=>new Date(ms).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+const lines=[];
+const ts=()=>{const d=new Date();return d.toTimeString().slice(0,8)};
+function log(m,c){lines.push(ts()+'  '+m);const s=document.createElement('span');if(c)s.className=c;s.textContent=ts()+'  '+m+'\n';$('log').appendChild(s)}
+function status(t,c){const s=$('status');s.textContent=t;s.className=c||''}
+const err=e=>{if(e===undefined||e===null)return 'unbekannt';const p=[e.name,e.message].filter(Boolean).join(': ');return p||String(e)};
 const hex=dv=>Array.from(new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)).map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(' ');
-function log(msg,cls){lines.push(ts()+'  '+msg);const s=document.createElement('span');if(cls)s.className=cls;s.textContent=ts()+'  '+msg+'\n';logEl.appendChild(s);logEl.scrollTop=logEl.scrollHeight}
-function status(t,cls){statusEl.textContent=t;statusEl.className=cls||''}
-// Datensatz FFF1: Flags, Temperatur (IEEE-11073 FLOAT), Zeitstempel (UTC), Messort
+
+function addMeas(m){
+ if(db.meas.some(x=>Math.abs(x.ts-m.ts)<60000&&Math.abs(x.t-m.t)<0.005))return false;
+ db.meas.push(m);return true}
+
+// ---------- Auswertung ----------
+// eine Messung pro Tag: die früheste
+function dailyValues(){
+ const by=new Map();
+ for(const m of db.meas){const k=dayKey(new Date(m.ts));const o=by.get(k);if(!o||m.ts<o.ts)by.set(k,m)}
+ return by}
+function cycles(){
+ const p=[...db.periods].sort();
+ if(!p.length){const all=db.meas.map(m=>m.ts);const end=new Date();const start=all.length?new Date(Math.min(...all)):addDays(end,-27);return [{start:parseDay(dayKey(start)),end:parseDay(dayKey(end)),open:true,noPeriod:true}]}
+ const out=p.map((k,i)=>({start:parseDay(k),end:i+1<p.length?addDays(parseDay(p[i+1]),-1):parseDay(dayKey(new Date())),open:i+1===p.length}));
+ return out}
+// Regel: 3 Tage hintereinander höher als alle 6 Tage davor, der dritte mind. 0,2 °C über dem höchsten der 6
+function findShift(vals){
+ for(let i=6;i+2<vals.length;i++){
+  const six=vals.slice(i-6,i);if(six.some(v=>v==null))continue;
+  const cover=Math.max(...six);const a=vals[i],b=vals[i+1],c=vals[i+2];
+  if(a==null||b==null||c==null)continue;
+  if(a>cover&&b>cover&&c>=cover+0.2-1e-9)return {day:i,cover};
+ }
+ return null}
+
+let cycIdx=null;
+function renderChart(){
+ const cs=cycles();if(cycIdx===null||cycIdx>=cs.length)cycIdx=cs.length-1;
+ const c=cs[cycIdx];const by=dailyValues();
+ const len=Math.max(diffDays(c.end,c.start)+1,c.open?28:1);
+ const vals=[];for(let i=0;i<len;i++){const m=by.get(dayKey(addDays(c.start,i)));vals.push(m?m.t:null)}
+ $('cycleLabel').textContent=(c.noPeriod?'Alle Messungen':'Zyklus ab '+c.start.toLocaleDateString('de-DE'))+(c.open?'':' ('+len+' Tage)');
+ $('prev').disabled=cycIdx<=0;$('next').disabled=cycIdx>=cs.length-1;
+ const sh=c.noPeriod?null:findShift(vals);
+ const today=diffDays(new Date(),c.start);
+ $('verdict').textContent=c.noPeriod?'Setz unter „Eintragen“ den Beginn der Periode, dann wertet die Kurve den Zyklus aus.':
+  sh?'Temperaturanstieg erkannt: ab Zyklustag '+(sh.day+1)+' ('+addDays(c.start,sh.day).toLocaleDateString('de-DE')+'). Der Eisprung lag wahrscheinlich kurz davor.':
+  'Noch kein Temperaturanstieg erkannt'+(c.open?' (heute ist Zyklustag '+(today+1)+').':'.');
+ draw(vals,sh,c);
+}
+function draw(vals,sh,c){
+ const svg=$('chart');const W=svg.clientWidth||600,H=svg.clientHeight||280;
+ const L=44,R=10,T=12,B=30;const pw=W-L-R,ph=H-T-B;
+ const present=vals.filter(v=>v!=null);
+ let lo=Math.min(36.0,...present),hi=Math.max(37.2,...present);lo=Math.floor(lo*10)/10-0.1;hi=Math.ceil(hi*10)/10+0.1;
+ const n=vals.length;const x=i=>L+(n<=1?pw/2:i*pw/(n-1));const y=v=>T+(hi-v)/(hi-lo)*ph;
+ let s='';
+ // Periodentage (erste 5 Tage eines echten Zyklus, nur Markierung des Starts + Folgetage, die als Periode eingetragen sind)
+ if(!c.noPeriod){const w=Math.max(pw/Math.max(n-1,1),4);s+=`<rect x="${x(0)-w/2}" y="${T}" width="${w}" height="${ph}" fill="var(--bad)" opacity=".18"/>`}
+ for(let v=Math.ceil(lo*10)/10;v<=hi+1e-9;v+=0.1){const yy=y(v);const major=Math.abs(v*10%5)<1e-6||Math.abs(v*10%5-5)<1e-6;
+  s+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="${major?1:.5}"/>`;
+  if(major)s+=`<text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="currentColor">${v.toFixed(1).replace('.',',')}</text>`}
+ const step=n>35?7:n>14?5:2;
+ for(let i=0;i<n;i+=step)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor">${i+1}</text>`;
+ if(sh){s+=`<line x1="${x(Math.max(sh.day-6,0))}" x2="${x(n-1)}" y1="${y(sh.cover)}" y2="${y(sh.cover)}" stroke="var(--pink)" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+  s+=`<rect x="${x(sh.day)-6}" y="${T}" width="${x(sh.day+2)-x(sh.day)+12}" height="${ph}" fill="var(--pink)" opacity=".10" rx="6"/>`}
+ let path='',prev=false;vals.forEach((v,i)=>{if(v==null){prev=false;return}path+=(prev?'L':'M')+x(i)+','+y(v);prev=true});
+ s+=`<path d="${path}" fill="none" stroke="var(--cob)" stroke-width="2"/>`;
+ vals.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(--cob)"><title>Tag ${i+1}: ${fmtT(v)}</title></circle>`});
+ if(!present.length)s+=`<text x="${L+pw/2}" y="${T+ph/2}" text-anchor="middle" font-size="14" fill="currentColor">Noch keine Messungen in diesem Zyklus</text>`;
+ s+=`<text x="${L}" y="${H-8}" font-size="11" fill="currentColor" text-anchor="end" dx="-6">Tag</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+const ro=new ResizeObserver(()=>renderChart());ro.observe($('chart'));
+
+// ---------- Liste ----------
+let armed=null;
+function renderList(){
+ const tb=$('list');tb.textContent='';
+ const rows=[...db.meas].sort((a,b)=>b.ts-a.ts);
+ if(!rows.length){const tr=document.createElement('tr');const td=document.createElement('td');td.colSpan=3;td.textContent='Noch keine Messungen.';tr.append(td);tb.append(tr);return}
+ for(const m of rows){
+  const tr=document.createElement('tr');
+  const a=document.createElement('td');a.className='t';a.textContent=fmtT(m.t);
+  const b=document.createElement('td');b.textContent=fmtD(m.ts);const sm=document.createElement('div');sm.className='src';sm.textContent=m.src==='manual'?'von Hand':'vom Thermometer';b.append(sm);
+  const c=document.createElement('td');c.className='x';const btn=document.createElement('button');btn.className='warn small';
+  btn.textContent=armed===m.id?'Wirklich?':'Löschen';
+  btn.addEventListener('click',()=>{if(armed===m.id){db.meas=db.meas.filter(x=>x.id!==m.id);armed=null;save();renderAll()}else{armed=m.id;renderList()}});
+  c.append(btn);tr.append(a,b,c);tb.append(tr)}
+}
+function renderPeriods(){
+ const p=[...db.periods].sort().reverse();const el=$('periods');el.textContent='';
+ if(!p.length){el.textContent='Noch kein Zyklusbeginn gesetzt.';return}
+ el.append('Zyklusbeginne: ');
+ p.forEach((k,i)=>{const b=document.createElement('button');b.className='alt small';b.style.margin='2px';b.textContent=parseDay(k).toLocaleDateString('de-DE')+' ×';b.title='Entfernen';
+  b.addEventListener('click',()=>{db.periods=db.periods.filter(x=>x!==k);save();cycIdx=null;renderAll()});el.append(b)});
+}
+function renderAll(){renderList();renderPeriods();renderChart()}
+
+// ---------- Eintragen ----------
+{const d=new Date();$('mDate').value=dayKey(d);$('mTime').value=pad(d.getHours())+':'+pad(d.getMinutes());$('pDate').value=dayKey(d)}
+$('manual').addEventListener('submit',e=>{e.preventDefault();
+ const t=parseFloat(String($('mTemp').value).replace(',','.'));if(!(t>=32&&t<=43))return;
+ const [y,m,d]=$('mDate').value.split('-').map(Number);const [hh,mm]=$('mTime').value.split(':').map(Number);
+ addMeas({id:'m'+Date.now(),t,ts:new Date(y,m-1,d,hh,mm).getTime(),src:'manual'});$('mTemp').value='';save();renderAll()});
+$('pAdd').addEventListener('click',()=>{const k=$('pDate').value;if(!k||db.periods.includes(k))return;db.periods.push(k);save();cycIdx=null;renderAll()});
+$('prev').addEventListener('click',()=>{cycIdx--;renderChart()});
+$('next').addEventListener('click',()=>{cycIdx++;renderChart()});
+
+// ---------- Daten ----------
+$('bkCopy').addEventListener('click',async()=>{const t=JSON.stringify(db);try{await navigator.clipboard.writeText(t);$('dataMsg').textContent='Sicherung kopiert ('+db.meas.length+' Messungen).'}catch(e){$('bkBox').hidden=false;$('bkText').value=t;$('bkText').select();$('dataMsg').textContent='Kopieren nicht erlaubt – Text ist markiert, bitte selbst kopieren.'}});
+$('bkShow').addEventListener('click',()=>{$('bkBox').hidden=false;$('bkText').value='';$('bkText').focus()});
+$('bkLoad').addEventListener('click',()=>{try{const s=JSON.parse($('bkText').value);if(!Array.isArray(s.meas))throw new Error('keine Messungen gefunden');let n=0;for(const m of s.meas)if(typeof m.t==='number'&&typeof m.ts==='number'&&addMeas({id:String(m.id||('i'+m.ts)),t:m.t,ts:m.ts,src:m.src==='manual'?'manual':'ble',site:m.site}))n++;
+ for(const k of (s.periods||[]))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&!db.periods.includes(k))db.periods.push(k);save();cycIdx=null;renderAll();$('dataMsg').textContent=n+' Messungen eingelesen.';$('bkBox').hidden=true}catch(e){$('dataMsg').textContent='Sicherung nicht lesbar: '+e.message}});
+let wipeArmed=false;
+$('wipe').addEventListener('click',()=>{if(!wipeArmed){wipeArmed=true;$('wipe').textContent='Wirklich alles löschen?';setTimeout(()=>{wipeArmed=false;$('wipe').textContent='Alle Daten löschen'},5000);return}
+ db={meas:[],periods:[]};save();wipeArmed=false;$('wipe').textContent='Alle Daten löschen';cycIdx=null;renderAll();$('dataMsg').textContent='Alle Daten in diesem Browser gelöscht. Das Thermometer selbst ist unverändert.'});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lines.join('\n'))}catch(e){}});
+
+// ---------- Bluetooth ----------
+let dev=null,timeChar=null,ctrl=null,echoes=0,got=0,step='';
 function parseRecord(dv){
  const f=dv.getUint8(0);let o=1;
  const raw=dv.getUint32(o,true);o+=4;let m=raw&0xffffff;if(m&0x800000)m-=0x1000000;let e=raw>>>24;if(e&0x80)e-=0x100;
- const r={t:m*Math.pow(10,e),unit:(f&1)?'°F':'°C'};
- if(f&2){r.date=new Date(Date.UTC(dv.getUint16(o,true),dv.getUint8(o+2)-1,dv.getUint8(o+3),dv.getUint8(o+4),dv.getUint8(o+5),dv.getUint8(o+6)));o+=7}
+ let t=m*Math.pow(10,e);if(f&1)t=(t-32)*5/9;
+ const r={t:Math.round(t*100)/100};
+ if(f&2){r.ts=Date.UTC(dv.getUint16(o,true),dv.getUint8(o+2)-1,dv.getUint8(o+3),dv.getUint8(o+4),dv.getUint8(o+5),dv.getUint8(o+6));o+=7}
  if((f&4)&&o<dv.byteLength)r.site=dv.getUint8(o);
  return r}
-function render(){
- const rows=[...meas.values()].sort((a,b)=>(b.date||0)-(a.date||0));
- list.textContent='';
- for(const r of rows){const tr=document.createElement('tr');
-  for(const [v,c] of [[r.t.toFixed(2)+' '+r.unit,'t'],[r.date?r.date.toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}):'–'],[SITES[r.site]||'–']]){const td=document.createElement('td');td.textContent=v;if(c)td.className=c;tr.append(td)}
-  list.append(tr)}
-}
 function timeBytes(){const d=new Date(),y=d.getUTCFullYear();const dow=d.getUTCDay()===0?7:d.getUTCDay();return new Uint8Array([y&255,y>>8,d.getUTCMonth()+1,d.getUTCDate(),d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds(),dow,Math.floor(d.getUTCMilliseconds()*256/1000),2])}
-async function w(c,bytes,name){try{await (c.writeValueWithResponse?c.writeValueWithResponse(bytes):c.writeValue(bytes));log(name+' → '+hex(new DataView(bytes.buffer)))}catch(e){log(name+' schreiben fehlgeschlagen: '+err(e),'bad')}}
-async function sub(svc,uuid,name,fn){const c=await svc.getCharacteristic(uuid);c.addEventListener('characteristicvaluechanged',ev=>{const v=ev.target.value;log(name+' ← '+hex(v),'ok');fn&&fn(v)});await c.startNotifications();log('abonniert: '+name);return c}
-let step='';
-const err=e=>{if(!e)return 'unbekannt';const p=[e.name,e.message].filter(Boolean).join(': ');return p||String(e)||JSON.stringify(e)};
+async function w(c,bytes,name){try{await (c.writeValueWithResponse?c.writeValueWithResponse(bytes):c.writeValue(bytes));log(name+' → '+hex(new DataView(bytes.buffer)))}catch(e){log(name+' schreiben: '+err(e),'bad')}}
+async function sub(svc,uuid,name,fn){const c=await svc.getCharacteristic(U(uuid));c.addEventListener('characteristicvaluechanged',ev=>{const v=ev.target.value;log(name+' ← '+hex(v));fn&&fn(v)});await c.startNotifications();log('abonniert: '+name);return c}
 async function connect(){
- if(!navigator.bluetooth){status('Dieser Browser kann kein Bluetooth. Bitte in Chrome (Mac) oder Bluefy (iPhone) öffnen.','bad');return}
+ if(!navigator.bluetooth){status('Dieser Browser kann kein Bluetooth. Am iPhone Bluefy nutzen, am PC Chrome oder Edge.','bad');return}
+ const SV=[U('180f'),U('1805'),U('fff0')];got=0;
  try{
-  step='Geräteauswahl';status('Gerät auswählen …');
-  dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'OT'}],optionalServices:[0x180f,0x1805,0xfff0]});
-  dev.addEventListener('gattserverdisconnected',()=>{log('Verbindung getrennt');$('stop').disabled=true;if(!meas.size)status('Getrennt, keine Messungen erhalten.','bad')});
-  log('ausgewählt: '+dev.name);step='Verbinden';
-  const g=await dev.gatt.connect();log('verbunden mit '+dev.name,'ok');$('stop').disabled=false;status('Verbunden, hole Messungen …');
+  step='Geräteauswahl';status('Gerät auswählen …');log('Version 4 · '+navigator.userAgent);
+  try{dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'OT'}],optionalServices:SV})}
+  catch(e1){log('Auswahl mit Filter: '+err(e1),'bad');if(e1&&e1.name==='NotFoundError'&&/cancel/i.test(e1.message||''))throw e1;log('versuche Auswahl ohne Filter …');dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SV})}
+  dev.addEventListener('gattserverdisconnected',()=>{log('getrennt');$('stop').disabled=true;$('go').disabled=false;status(got?'Fertig: '+got+' Messung(en) übertragen, Verbindung getrennt.':'Getrennt.',got?'ok':'')});
+  step='Verbinden';status('Verbinde mit '+(dev.name||'Gerät')+' …');
+  const g=await dev.gatt.connect();log('verbunden','ok');$('stop').disabled=false;$('go').disabled=true;
   step='Dienste suchen';
-  const bat=await g.getPrimaryService(0x180f),cts=await g.getPrimaryService(0x1805),f=await g.getPrimaryService(0xfff0);
-  // Reihenfolge wie Ovy: Uhrzeit-, FFF4-, Batterie-Abos, dann FFF2 und FFF1, zuletzt Uhrzeit schreiben
-  step='Uhrzeit abonnieren';
-  timeChar=await sub(cts,0x2a2b,'Uhrzeit',async()=>{if(timeEchoes++<2)await w(timeChar,timeBytes(),'Uhrzeit')});
-  step='FFF4 abonnieren';await sub(f,0xfff4,'FFF4');
-  step='Batterie';const b=await sub(bat,0x2a19,'Batterie');try{log('Batterie: '+(await b.readValue()).getUint8(0)+' %')}catch(e){log('Batterie lesen: '+err(e))}
-  step='FFF3 suchen';ctrl=await f.getCharacteristic(0xfff3);
-  step='FFF2 abonnieren';await sub(f,0xfff2,'Anzahl (FFF2)',async v=>{const n=v.getUint8(0);log(n+' Messung(en) übertragen');await w(ctrl,new Uint8Array([1]),'Quittung FFF3');status(meas.size+' Messung(en) empfangen.','ok')});
-  step='FFF1 abonnieren';await sub(f,0xfff1,'Messung (FFF1)',v=>{try{const r=parseRecord(v);meas.set(hex(v),r);log('   = '+r.t.toFixed(2)+' '+r.unit+(r.date?' am '+r.date.toLocaleString('de-DE'):''),'ok');render()}catch(e){log('Messung nicht lesbar: '+e.message,'bad')}});
-  step='Uhrzeit schreiben';timeEchoes=0;await w(timeChar,timeBytes(),'Uhrzeit (UTC)');
- }catch(e){status('Abgebrochen bei „'+step+'“: '+err(e),'bad');log('Fehler bei '+step+': '+err(e),'bad')}
+  const bat=await g.getPrimaryService(U('180f')),cts=await g.getPrimaryService(U('1805')),f=await g.getPrimaryService(U('fff0'));
+  step='Uhrzeit abonnieren';timeChar=await sub(cts,'2a2b','Uhrzeit',async()=>{if(echoes++<2)await w(timeChar,timeBytes(),'Uhrzeit')});
+  step='FFF4 abonnieren';await sub(f,'fff4','FFF4');
+  step='Batterie';const b=await sub(bat,'2a19','Batterie');let batt='';try{batt=(await b.readValue()).getUint8(0)+' %'}catch(e){}
+  step='FFF3 suchen';ctrl=await f.getCharacteristic(U('fff3'));
+  step='FFF2 abonnieren';await sub(f,'fff2','Anzahl',async v=>{log(v.getUint8(0)+' Messung(en) gemeldet');await w(ctrl,new Uint8Array([1]),'Quittung');save();renderAll();status('Verbunden'+(batt?' · Batterie '+batt:'')+' · '+got+' neue Messung(en) übernommen.','ok')});
+  step='FFF1 abonnieren';await sub(f,'fff1','Messung',v=>{try{const r=parseRecord(v);if(!r.ts){log('Messung ohne Zeit, übersprungen','bad');return}
+   if(addMeas({id:'b'+r.ts,t:r.t,ts:r.ts,site:r.site,src:'ble'})){got++;log('neu: '+fmtT(r.t)+' am '+fmtD(r.ts),'ok')}else log('schon vorhanden: '+fmtT(r.t))}catch(e){log('Messung nicht lesbar: '+err(e),'bad')}});
+  step='Uhrzeit schreiben';echoes=0;await w(timeChar,timeBytes(),'Uhrzeit');
+  status('Verbunden'+(batt?' · Batterie '+batt:'')+' · warte auf Messungen …','ok');
+ }catch(e){status('Abgebrochen bei „'+step+'“: '+err(e),'bad');log('Fehler bei '+step+': '+err(e),'bad');$('go').disabled=false}
 }
 $('go').addEventListener('click',connect);
 $('stop').addEventListener('click',()=>{if(dev&&dev.gatt.connected)dev.gatt.disconnect()});
-$('copy').addEventListener('click',async()=>{const t=lines.join('\n')||'(leer)';try{await navigator.clipboard.writeText(t);status('Protokoll kopiert.','ok')}catch(e){const r=document.createRange();r.selectNodeContents(logEl);const s=getSelection();s.removeAllRanges();s.addRange(r);status('Text ist markiert – mit Cmd+C kopieren.')}});
+
+renderAll();
 }
 </script>
 </body>
