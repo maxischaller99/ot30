@@ -4,49 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OT30 Zyklus</title>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0a0d18,#e8ecff);--pale:light-dark(#eef2ff,#141a30);--line:light-dark(#d5dbf5,#2a3358);--cob:#1240e0;--pink:#ff2e7e;--ok:light-dark(#0a7a3d,#5fd38d);--bad:light-dark(#b3261e,#ff8a80)}
+:root{color-scheme:light;--bg:#fff7fa;--ink:#4a3047;--card:#ffffff;--blush:#fde4ec;--lav:#ece4fb;--mint:#dff5ec;--line:#f0d9e3;--rose:#e0607e;--plum:#8a5fbf;--ok:#2f8a5f;--bad:#c8455f}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Quicksand,system-ui,sans-serif;line-height:1.1;margin:0;font-weight:700}
 main{max-width:900px;margin:auto;padding:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{background:var(--cob);color:#fff;padding:22px 16px}
+header{background:linear-gradient(120deg,var(--blush),var(--lav));color:var(--ink);padding:26px 16px 30px}
 header div{max-width:900px;margin:auto;display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
-header h1{font-size:clamp(30px,6vw,44px)}
-header small{opacity:.8}
-section{background:var(--pale);border-radius:12px;padding:16px;margin-bottom:14px}
-section h2{font-size:21px;margin-bottom:10px}
+header h1{font-size:clamp(32px,7vw,46px);color:var(--rose)}
+header small{color:var(--plum);font-weight:600}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 2px 10px rgba(224,96,126,.06)}
+section h2{font-size:22px;margin-bottom:10px;color:var(--plum)}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--cob);background:var(--cob);color:#fff;cursor:pointer}
-button.alt{background:transparent;color:var(--ink)}
-button.warn{border-color:var(--bad);background:transparent;color:var(--bad)}
-button.small{min-height:36px;padding:0 12px;font-size:14px}
+button{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--rose);background:var(--rose);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--rose)}
+button.warn{border-color:var(--line);background:var(--blush);color:var(--bad)}
+button.small{min-height:36px;padding:0 14px;font-size:14px}
 button:disabled{opacity:.4;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-input{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-label{display:flex;flex-direction:column;gap:4px;font-size:14px}
-#status{font-weight:600;margin:10px 0 0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+input{font:16px Nunito,sans-serif;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+#status{font-weight:700;margin:10px 0 0}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
-#chart{width:100%;height:280px;display:block}
+#chart{width:100%;height:280px;display:block;background:var(--bg);border-radius:14px}
 .legend{font-size:14px;margin-top:8px}
-#verdict{font-weight:600;margin:8px 0 0}
+#verdict{font-weight:700;margin:10px 0 0;background:var(--mint);border-radius:12px;padding:10px 12px}
 table{width:100%;border-collapse:collapse}
 td,th{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
-td.t{font:600 19px "Space Grotesk",sans-serif;white-space:nowrap}
+td.t{font:700 19px Quicksand,sans-serif;white-space:nowrap;color:var(--rose)}
 td.x{text-align:right}
 .src{font-size:13px;opacity:.7}
-textarea{width:100%;min-height:90px;font:13px ui-monospace,Menlo,monospace;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
+textarea{width:100%;min-height:90px;font:13px ui-monospace,Menlo,monospace;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px}
 #log{font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto;margin:8px 0 0}
-details summary{cursor:pointer;font-weight:600;min-height:32px}
+details summary{cursor:pointer;font-weight:700;min-height:32px;color:var(--plum)}
 .note{font-size:14px;opacity:.85}
 </style>
-<header><div><h1>OT30 Zyklus</h1><small>Version 4</small></div></header>
+<header><div><h1>OT30 Zyklus</h1><small>Version 5</small></div></header>
 <main>
 
 <section>
@@ -68,7 +68,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 </div>
 <svg id="chart" role="img" aria-label="Temperaturkurve des Zyklus"></svg>
 <p id="verdict"></p>
-<p class="legend note">Punkte: eine Messung pro Tag (die früheste). Gestrichelte Linie: höchster der sechs Werte vor dem Anstieg. Rote Tage: Periode. Die Auswertung ist eine Hilfsanzeige, keine medizinische Beurteilung.</p>
+<p class="legend note">Punkte: eine Messung pro Tag (die früheste). Gestrichelte Linie: höchster der sechs Werte vor dem Anstieg. Rosa Streifen: Beginn der Periode. Lila Feld: die drei höheren Tage. Die Auswertung ist eine Hilfsanzeige, keine medizinische Beurteilung.</p>
 </section>
 
 <section>
@@ -93,7 +93,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 
 <section>
 <h2>Daten</h2>
-<p class="note">Die Messungen liegen nur in diesem Browser auf diesem Gerät. Ab und zu eine Sicherung kopieren und z. B. in eine Notiz legen.</p>
+<p class="note">Gelöschte Messungen vom Thermometer merkt sich die App und übernimmt sie nicht noch einmal. Die Messungen liegen nur in diesem Browser auf diesem Gerät. Ab und zu eine Sicherung kopieren und z. B. in eine Notiz legen.</p>
 <div class="row">
 <button id="bkCopy" class="alt">Sicherung kopieren</button>
 <button id="bkShow" class="alt">Sicherung einfügen</button>
@@ -119,8 +119,8 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 const $=id=>document.getElementById(id);
 const U=s=>'0000'+s+'-0000-1000-8000-00805f9b34fb';
 const KEY='ot30.v1';
-let db={meas:[],periods:[]};
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.meas))db={meas:s.meas,periods:s.periods||[]}}catch(e){}
+let db={meas:[],periods:[],hidden:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.meas))db={meas:s.meas,periods:s.periods||[],hidden:s.hidden||[]}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){$('dataMsg').textContent='Speichern nicht möglich: '+e.message}};
 
 // ---------- Hilfen ----------
@@ -138,7 +138,9 @@ function status(t,c){const s=$('status');s.textContent=t;s.className=c||''}
 const err=e=>{if(e===undefined||e===null)return 'unbekannt';const p=[e.name,e.message].filter(Boolean).join(': ');return p||String(e)};
 const hex=dv=>Array.from(new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength)).map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(' ');
 
+const mkey=m=>Math.round(m.ts/60000)+'|'+Math.round(m.t*100);
 function addMeas(m){
+ if(db.hidden.includes(mkey(m)))return false;
  if(db.meas.some(x=>Math.abs(x.ts-m.ts)<60000&&Math.abs(x.t-m.t)<0.005))return false;
  db.meas.push(m);return true}
 
@@ -186,17 +188,17 @@ function draw(vals,sh,c){
  const n=vals.length;const x=i=>L+(n<=1?pw/2:i*pw/(n-1));const y=v=>T+(hi-v)/(hi-lo)*ph;
  let s='';
  // Periodentage (erste 5 Tage eines echten Zyklus, nur Markierung des Starts + Folgetage, die als Periode eingetragen sind)
- if(!c.noPeriod){const w=Math.max(pw/Math.max(n-1,1),4);s+=`<rect x="${x(0)-w/2}" y="${T}" width="${w}" height="${ph}" fill="var(--bad)" opacity=".18"/>`}
+ if(!c.noPeriod){const w=Math.max(pw/Math.max(n-1,1),4);s+=`<rect x="${x(0)-w/2}" y="${T}" width="${w}" height="${ph}" fill="var(--rose)" opacity=".22"/>`}
  for(let v=Math.ceil(lo*10)/10;v<=hi+1e-9;v+=0.1){const yy=y(v);const major=Math.abs(v*10%5)<1e-6||Math.abs(v*10%5-5)<1e-6;
   s+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="${major?1:.5}"/>`;
   if(major)s+=`<text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="11" fill="currentColor">${v.toFixed(1).replace('.',',')}</text>`}
  const step=n>35?7:n>14?5:2;
  for(let i=0;i<n;i+=step)s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="currentColor">${i+1}</text>`;
- if(sh){s+=`<line x1="${x(Math.max(sh.day-6,0))}" x2="${x(n-1)}" y1="${y(sh.cover)}" y2="${y(sh.cover)}" stroke="var(--pink)" stroke-dasharray="5 4" stroke-width="1.5"/>`;
-  s+=`<rect x="${x(sh.day)-6}" y="${T}" width="${x(sh.day+2)-x(sh.day)+12}" height="${ph}" fill="var(--pink)" opacity=".10" rx="6"/>`}
+ if(sh){s+=`<line x1="${x(Math.max(sh.day-6,0))}" x2="${x(n-1)}" y1="${y(sh.cover)}" y2="${y(sh.cover)}" stroke="var(--plum)" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+  s+=`<rect x="${x(sh.day)-6}" y="${T}" width="${x(sh.day+2)-x(sh.day)+12}" height="${ph}" fill="var(--lav)" opacity=".9" rx="6"/>`}
  let path='',prev=false;vals.forEach((v,i)=>{if(v==null){prev=false;return}path+=(prev?'L':'M')+x(i)+','+y(v);prev=true});
- s+=`<path d="${path}" fill="none" stroke="var(--cob)" stroke-width="2"/>`;
- vals.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(--cob)"><title>Tag ${i+1}: ${fmtT(v)}</title></circle>`});
+ s+=`<path d="${path}" fill="none" stroke="var(--rose)" stroke-width="2.5"/>`;
+ vals.forEach((v,i)=>{if(v!=null)s+=`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="#fff" stroke="var(--rose)" stroke-width="2"><title>Tag ${i+1}: ${fmtT(v)}</title></circle>`});
  if(!present.length)s+=`<text x="${L+pw/2}" y="${T+ph/2}" text-anchor="middle" font-size="14" fill="currentColor">Noch keine Messungen in diesem Zyklus</text>`;
  s+=`<text x="${L}" y="${H-8}" font-size="11" fill="currentColor" text-anchor="end" dx="-6">Tag</text>`;
  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
@@ -215,7 +217,7 @@ function renderList(){
   const b=document.createElement('td');b.textContent=fmtD(m.ts);const sm=document.createElement('div');sm.className='src';sm.textContent=m.src==='manual'?'von Hand':'vom Thermometer';b.append(sm);
   const c=document.createElement('td');c.className='x';const btn=document.createElement('button');btn.className='warn small';
   btn.textContent=armed===m.id?'Wirklich?':'Löschen';
-  btn.addEventListener('click',()=>{if(armed===m.id){db.meas=db.meas.filter(x=>x.id!==m.id);armed=null;save();renderAll()}else{armed=m.id;renderList()}});
+  btn.addEventListener('click',()=>{if(armed===m.id){db.meas=db.meas.filter(x=>x.id!==m.id);if(m.src!=='manual'&&!db.hidden.includes(mkey(m)))db.hidden.push(mkey(m));armed=null;save();renderAll()}else{armed=m.id;renderList()}});
   c.append(btn);tr.append(a,b,c);tb.append(tr)}
 }
 function renderPeriods(){
@@ -241,10 +243,11 @@ $('next').addEventListener('click',()=>{cycIdx++;renderChart()});
 $('bkCopy').addEventListener('click',async()=>{const t=JSON.stringify(db);try{await navigator.clipboard.writeText(t);$('dataMsg').textContent='Sicherung kopiert ('+db.meas.length+' Messungen).'}catch(e){$('bkBox').hidden=false;$('bkText').value=t;$('bkText').select();$('dataMsg').textContent='Kopieren nicht erlaubt – Text ist markiert, bitte selbst kopieren.'}});
 $('bkShow').addEventListener('click',()=>{$('bkBox').hidden=false;$('bkText').value='';$('bkText').focus()});
 $('bkLoad').addEventListener('click',()=>{try{const s=JSON.parse($('bkText').value);if(!Array.isArray(s.meas))throw new Error('keine Messungen gefunden');let n=0;for(const m of s.meas)if(typeof m.t==='number'&&typeof m.ts==='number'&&addMeas({id:String(m.id||('i'+m.ts)),t:m.t,ts:m.ts,src:m.src==='manual'?'manual':'ble',site:m.site}))n++;
+ for(const h of (s.hidden||[]))if(typeof h==='string'&&!db.hidden.includes(h))db.hidden.push(h);
  for(const k of (s.periods||[]))if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&!db.periods.includes(k))db.periods.push(k);save();cycIdx=null;renderAll();$('dataMsg').textContent=n+' Messungen eingelesen.';$('bkBox').hidden=true}catch(e){$('dataMsg').textContent='Sicherung nicht lesbar: '+e.message}});
 let wipeArmed=false;
 $('wipe').addEventListener('click',()=>{if(!wipeArmed){wipeArmed=true;$('wipe').textContent='Wirklich alles löschen?';setTimeout(()=>{wipeArmed=false;$('wipe').textContent='Alle Daten löschen'},5000);return}
- db={meas:[],periods:[]};save();wipeArmed=false;$('wipe').textContent='Alle Daten löschen';cycIdx=null;renderAll();$('dataMsg').textContent='Alle Daten in diesem Browser gelöscht. Das Thermometer selbst ist unverändert.'});
+ db={meas:[],periods:[],hidden:[...db.hidden,...db.meas.filter(m=>m.src!=='manual').map(mkey)]};save();wipeArmed=false;$('wipe').textContent='Alle Daten löschen';cycIdx=null;renderAll();$('dataMsg').textContent='Alle Daten gelöscht. Messungen, die noch im Thermometer liegen, werden beim nächsten Verbinden ignoriert.'});
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lines.join('\n'))}catch(e){}});
 
 // ---------- Bluetooth ----------
@@ -264,7 +267,7 @@ async function connect(){
  if(!navigator.bluetooth){status('Dieser Browser kann kein Bluetooth. Am iPhone Bluefy nutzen, am PC Chrome oder Edge.','bad');return}
  const SV=[U('180f'),U('1805'),U('fff0')];got=0;
  try{
-  step='Geräteauswahl';status('Gerät auswählen …');log('Version 4 · '+navigator.userAgent);
+  step='Geräteauswahl';status('Gerät auswählen …');log('Version 5 · '+navigator.userAgent);
   try{dev=await navigator.bluetooth.requestDevice({filters:[{namePrefix:'OT'}],optionalServices:SV})}
   catch(e1){log('Auswahl mit Filter: '+err(e1),'bad');if(e1&&e1.name==='NotFoundError'&&/cancel/i.test(e1.message||''))throw e1;log('versuche Auswahl ohne Filter …');dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:SV})}
   dev.addEventListener('gattserverdisconnected',()=>{log('getrennt');$('stop').disabled=true;$('go').disabled=false;status(got?'Fertig: '+got+' Messung(en) übertragen, Verbindung getrennt.':'Getrennt.',got?'ok':'')});
@@ -278,7 +281,7 @@ async function connect(){
   step='FFF3 suchen';ctrl=await f.getCharacteristic(U('fff3'));
   step='FFF2 abonnieren';await sub(f,'fff2','Anzahl',async v=>{log(v.getUint8(0)+' Messung(en) gemeldet');await w(ctrl,new Uint8Array([1]),'Quittung');save();renderAll();status('Verbunden'+(batt?' · Batterie '+batt:'')+' · '+got+' neue Messung(en) übernommen.','ok')});
   step='FFF1 abonnieren';await sub(f,'fff1','Messung',v=>{try{const r=parseRecord(v);if(!r.ts){log('Messung ohne Zeit, übersprungen','bad');return}
-   if(addMeas({id:'b'+r.ts,t:r.t,ts:r.ts,site:r.site,src:'ble'})){got++;log('neu: '+fmtT(r.t)+' am '+fmtD(r.ts),'ok')}else log('schon vorhanden: '+fmtT(r.t))}catch(e){log('Messung nicht lesbar: '+err(e),'bad')}});
+   if(addMeas({id:'b'+r.ts,t:r.t,ts:r.ts,site:r.site,src:'ble'})){got++;log('neu: '+fmtT(r.t)+' am '+fmtD(r.ts),'ok')}else log('schon vorhanden oder gelöscht: '+fmtT(r.t))}catch(e){log('Messung nicht lesbar: '+err(e),'bad')}});
   step='Uhrzeit schreiben';echoes=0;await w(timeChar,timeBytes(),'Uhrzeit');
   status('Verbunden'+(batt?' · Batterie '+batt:'')+' · warte auf Messungen …','ok');
  }catch(e){status('Abgebrochen bei „'+step+'“: '+err(e),'bad');log('Fehler bei '+step+': '+err(e),'bad');$('go').disabled=false}
